@@ -1,19 +1,5 @@
-set(PICO_FREERTOS_SOURCE $ENV{PICO_FREERTOS_PATH}/FreeRTOS-Kernel)
+set(FREERTOS_KERNEL_PATH "${CMAKE_CURRENT_LIST_DIR}/FreeRTOS-Kernel" CACHE PATH "FreeRTOS kernel directory")
+set(FREERTOS_CONFIG_FILE_DIRECTORY "${CMAKE_CURRENT_LIST_DIR}")
+include("${FREERTOS_KERNEL_PATH}/portable/ThirdParty/GCC/RP2040/FreeRTOS_Kernel_import.cmake")
 
-add_library(freertos
-    ${PICO_FREERTOS_SOURCE}/event_groups.c
-    ${PICO_FREERTOS_SOURCE}/list.c
-    ${PICO_FREERTOS_SOURCE}/queue.c
-    ${PICO_FREERTOS_SOURCE}/stream_buffer.c
-    ${PICO_FREERTOS_SOURCE}/tasks.c
-    ${PICO_FREERTOS_SOURCE}/timers.c
-    ${PICO_FREERTOS_SOURCE}/portable/MemMang/heap_3.c
-    ${PICO_FREERTOS_SOURCE}/portable/GCC/ARM_CM0/port.c
-)
-
-target_include_directories(freertos PUBLIC
-    $ENV{PICO_FREERTOS_PATH}
-    ${PICO_FREERTOS_SOURCE}
-    ${PICO_FREERTOS_SOURCE}/include
-    ${PICO_FREERTOS_SOURCE}/portable/GCC/ARM_CM0
-)
+add_library(freertos ALIAS FreeRTOS-Kernel-Heap3)

@@ -1,0 +1,31 @@
+name: Build Pico projects
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        board: [pico, pico2]
+        template: [bare, freertos, tev]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: Install Arm toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Create and build firmware
+        shell: bash
+        run: |
+          source ./export.sh
+          pico-new firmware --template "${{ matrix.template }}"
+          cmake -S projects/firmware -B "$RUNNER_TEMP/build" -G Ninja -DPICO_BOARD="${{ matrix.board }}"
+          cmake --build "$RUNNER_TEMP/build" --parallel 2
+          test -s "$RUNNER_TEMP/build/firmware.elf"
+          test -s "$RUNNER_TEMP/build/firmware.uf2"
